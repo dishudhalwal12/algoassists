@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import Logo from '../components/Logo';
 import { auth } from '../firebase/config';
-import { syncUserProfile } from '../lib/ai';
+import { ensureUserProfile } from '../lib/firestore';
 import { getErrorMessage } from '../lib/utils';
 
 const benefits = [
@@ -26,12 +26,16 @@ export default function Login() {
     setError('');
 
     try {
-      await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
+      const credential = await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
       let role = 'Student';
 
       try {
-        const profileResponse = await syncUserProfile({});
-        role = profileResponse.data?.profile?.role || 'Student';
+        const profileResponse = await ensureUserProfile({
+          uid: credential.user.uid,
+          name: credential.user.displayName || '',
+          email: credential.user.email || form.email.trim(),
+        });
+        role = profileResponse.profile?.role || 'Student';
       } catch (profileError) {
         console.warn(`[Login] Profile sync failed: ${getErrorMessage(profileError)}`);
       }

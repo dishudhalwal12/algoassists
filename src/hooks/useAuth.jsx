@@ -8,7 +8,8 @@ import {
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
-import { getSystemHealth, syncUserProfile } from '../lib/ai';
+import { getApiSettings } from '../lib/apiSettings';
+import { ensureUserProfile } from '../lib/firestore';
 import { getErrorMessage } from '../lib/utils';
 import { getFirebaseSetupMessage } from '../lib/runtimeConfig';
 
@@ -53,23 +54,43 @@ export function AuthProvider({ children }) {
     setSystemHealthLoading(true);
 
     try {
-      const response = await getSystemHealth({});
-      const nextHealth = response.data || null;
+      const settings = getApiSettings();
+      const warnings = [
+        'Auth and profile bootstrap are running in Firestore fallback mode for local development. AI and GitHub backend actions still require deployed or emulated Cloud Functions.',
+      ];
+
+      if (!settings.geminiApiKey?.trim()) {
+        warnings.push('Add a Gemini API key in Settings to enable local AI requests once the backend is reachable.');
+      }
+
+      if (!settings.githubToken?.trim()) {
+        warnings.push('Add a GitHub personal access token in Settings before using repository actions.');
+      }
+
+      const nextHealth = {
+        mode: 'local-fallback',
+        firestore: { ready: true },
+        functions: {
+          ready: false,
+          region: 'asia-south1',
+        },
+        gemini: {
+          ready: Boolean(settings.geminiApiKey?.trim()),
+          byoSupported: true,
+        },
+        github: {
+          ready: Boolean(settings.githubToken?.trim()),
+          authMode: 'personal-access-token',
+          appFlowEnabled: false,
+        },
+        warnings,
+      };
       setSystemHealth(nextHealth);
       setSystemHealthError('');
       return nextHealth;
     } catch (error) {
-      const message = getErrorMessage(
-        error,
-        'Cloud Functions could not be reached. Upgrade the Firebase project to Blaze and deploy the backend before demoing AI or GitHub flows.',
-      );
-      setSystemHealth({
-        firestore: { ready: false },
-        functions: { ready: false, region: 'asia-south1' },
-        gemini: { ready: false, byoSupported: true },
-        github: { ready: false, authMode: 'personal-access-token', appFlowEnabled: false },
-        warnings: [message],
-      });
+      const message = getErrorMessage(error, 'Unable to build local backend health state.');
+      setSystemHealth(null);
       setSystemHealthError(message);
       return null;
     } finally {
@@ -113,15 +134,20 @@ export function AuthProvider({ children }) {
       setProfileSyncError('');
 
       try {
-        const bootstrapResponse = await syncUserProfile({
+        const bootstrapResponse = await ensureUserProfile({
+          uid: nextUser.uid,
           name: nextUser.displayName || '',
           email: nextUser.email || '',
         });
-        fallbackProfile = bootstrapResponse.data?.profile || fallbackProfile;
+        fallbackProfile = bootstrapResponse.profile || fallbackProfile;
       } catch (error) {
         const message = getErrorMessage(error);
-        console.warn(`[Auth] Profile sync failed: ${message}`);
-        setProfileSyncError(message);
+        if (error?.code === 'permission-denied' || /insufficient permissions/i.test(message)) {
+          setProfileSyncError('');
+        } else {
+          console.warn(`[Auth] Profile sync failed: ${message}`);
+          setProfileSyncError(message);
+        }
       }
 
       profileUnsubscribe = onSnapshot(
@@ -131,7 +157,10 @@ export function AuthProvider({ children }) {
           setLoading(false);
         },
         (error) => {
-          console.warn(`[Auth] Profile subscription failed: ${getErrorMessage(error)}`);
+          const message = getErrorMessage(error);
+          if (!(error?.code === 'permission-denied' || /insufficient permissions/i.test(message))) {
+            console.warn(`[Auth] Profile subscription failed: ${message}`);
+          }
           setProfile(fallbackProfile);
           setLoading(false);
         },

@@ -54,7 +54,7 @@ export default function SystemHealthBanner() {
     );
   }
 
-  if (profileSyncError || systemHealthError || !systemHealth?.functions?.ready) {
+  if (profileSyncError || systemHealthError) {
     return (
       <StatusBanner
         tone="error"
@@ -63,6 +63,34 @@ export default function SystemHealthBanner() {
           profileSyncError
           || systemHealthError
           || systemHealth?.warnings?.[0]
+          || 'Cloud Functions are unavailable. Upgrade the Firebase project to Blaze, deploy the backend, then refresh health before demoing the app.'
+        }
+        action={actions}
+      />
+    );
+  }
+
+  if (systemHealth?.mode === 'local-fallback') {
+    return (
+      <StatusBanner
+        tone="warning"
+        title="Local fallback mode is active"
+        description={
+          systemHealth?.warnings?.[0]
+          || 'Cloud Functions are not being auto-checked from this local session. Core auth uses Firestore directly, while AI and GitHub actions still need deployed or emulated backend functions.'
+        }
+        action={actions}
+      />
+    );
+  }
+
+  if (!systemHealth?.functions?.ready) {
+    return (
+      <StatusBanner
+        tone="error"
+        title="Backend setup is incomplete"
+        description={
+          systemHealth?.warnings?.[0]
           || 'Cloud Functions are unavailable. Upgrade the Firebase project to Blaze, deploy the backend, then refresh health before demoing the app.'
         }
         action={actions}

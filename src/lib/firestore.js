@@ -6,7 +6,6 @@ import {
   getDoc,
   getDocs,
   limit,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -129,26 +128,6 @@ export async function saveGitHubAction({
   });
 }
 
-export function subscribeToCollection(path, conditions, callback, onError = () => {}) {
-  const constraints = [...conditions];
-  const collectionRef = query(collection(db, path), ...constraints);
-  return onSnapshot(
-    collectionRef,
-    (snapshot) => {
-      callback(
-        snapshot.docs.map((item) => ({
-          id: item.id,
-          ...item.data(),
-        })),
-      );
-    },
-    (error) => {
-      console.warn(`[Firestore] ${path} subscription failed: ${getErrorMessage(error)}`);
-      onError(error);
-    },
-  );
-}
-
 export async function getUserStats(userId, isAdmin = false) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -226,6 +205,195 @@ export async function updateUserPresence(uid) {
     },
     { merge: true },
   );
+}
+
+function normalizeProfileName(name, email) {
+  return name?.trim() || email?.split('@')[0] || 'Student';
+}
+
+function createProfileWritePayload({
+  uid,
+  email,
+  name,
+  requestedRole = 'Student',
+  existingProfile = {},
+  includeCreatedAt = false,
+}) {
+  const normalizedEmail = String(email || existingProfile.email || '')
+    .trim()
+    .toLowerCase();
+  const normalizedName = normalizeProfileName(name, normalizedEmail);
+  const preferredRole = requestedRole === 'Admin' ? 'Admin' : 'Student';
+  const persistedRole = existingProfile.role || null;
+
+  return {
+    uid,
+    name: normalizedName,
+    email: normalizedEmail,
+    status: existingProfile.status || 'Active',
+    githubConnected: Boolean(existingProfile.githubConnected),
+    githubLogin: existingProfile.githubLogin || '',
+    githubInstallationId: existingProfile.githubInstallationId || '',
+    ...(persistedRole ? { role: persistedRole } : {}),
+    ...(!persistedRole ? { role: preferredRole } : {}),
+    updatedAt: serverTimestamp(),
+    lastSeenAt: serverTimestamp(),
+    ...(includeCreatedAt ? { createdAt: serverTimestamp() } : {}),
+  };
+}
+
+function toProfileModel({
+  uid,
+  email,
+  name,
+  requestedRole = 'Student',
+  existingProfile = {},
+}) {
+  const normalizedEmail = String(email || existingProfile.email || '')
+    .trim()
+    .toLowerCase();
+
+  return {
+    uid,
+    name: normalizeProfileName(name, normalizedEmail),
+    email: normalizedEmail,
+    role: existingProfile.role || (requestedRole === 'Admin' ? 'Admin' : 'Student'),
+    status: existingProfile.status || 'Active',
+    githubConnected: Boolean(existingProfile.githubConnected),
+    githubLogin: existingProfile.githubLogin || '',
+    githubInstallationId: existingProfile.githubInstallationId || '',
+  };
+}
+
+function toCollectionItems(snapshot) {
+  return snapshot.docs.map((item) => ({
+    id: item.id,
+    ...item.data(),
+  }));
+}
+
+export async function ensureUserProfile({
+  uid,
+  email,
+  name = '',
+  requestedRole = 'Student',
+}) {
+  const profileRef = doc(db, 'users', uid);
+  const profileSnapshot = await getDoc(profileRef);
+  const existingProfile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+  const profileModel = toProfileModel({
+    uid,
+    email,
+    name,
+    requestedRole,
+    existingProfile,
+  });
+
+  const primaryPayload = createProfileWritePayload({
+    uid,
+    email,
+    name,
+    requestedRole,
+    existingProfile,
+    includeCreatedAt: !profileSnapshot.exists(),
+  });
+
+  try {
+    await setDoc(profileRef, primaryPayload, { merge: true });
+    return {
+      profile: profileModel,
+      requestedAdminDenied: false,
+    };
+  } catch (error) {
+    if (!profileSnapshot.exists() && requestedRole === 'Admin') {
+      const fallbackProfile = toProfileModel({
+        uid,
+        email,
+        name,
+        requestedRole: 'Student',
+        existingProfile,
+      });
+      const fallbackPayload = createProfileWritePayload({
+        uid,
+        email,
+        name,
+        requestedRole: 'Student',
+        existingProfile,
+        includeCreatedAt: true,
+      });
+
+      await setDoc(profileRef, fallbackPayload, { merge: true });
+      return {
+        profile: fallbackProfile,
+        requestedAdminDenied: true,
+      };
+    }
+
+    throw error;
+  }
+}
+
+export function subscribeToCollection(path, conditions, callback, onError = () => {}) {
+  const constraints = [...conditions];
+  const collectionRef = query(collection(db, path), ...constraints);
+  const pollIntervalMs = 15000;
+  const retryDelaysMs = [1200, 2500];
+  let disposed = false;
+  let retryIndex = 0;
+  let pollTimer = null;
+  let retryTimer = null;
+
+  const schedulePoll = () => {
+    if (disposed) {
+      return;
+    }
+
+    pollTimer = globalThis.setTimeout(loadSnapshot, pollIntervalMs);
+  };
+
+  const loadSnapshot = async () => {
+    if (disposed) {
+      return;
+    }
+
+    try {
+      const snapshot = await getDocs(collectionRef);
+      if (disposed) {
+        return;
+      }
+
+      retryIndex = 0;
+      callback(toCollectionItems(snapshot));
+      schedulePoll();
+    } catch (error) {
+      if (disposed) {
+        return;
+      }
+
+      const isPermissionIssue = error?.code === 'permission-denied';
+      if (isPermissionIssue && retryIndex < retryDelaysMs.length) {
+        const delayMs = retryDelaysMs[retryIndex];
+        retryIndex += 1;
+        retryTimer = globalThis.setTimeout(loadSnapshot, delayMs);
+        return;
+      }
+
+      console.warn(`[Firestore] ${path} subscription failed: ${getErrorMessage(error)}`);
+      onError(error);
+    }
+  };
+
+  loadSnapshot();
+
+  return () => {
+    disposed = true;
+    if (pollTimer) {
+      globalThis.clearTimeout(pollTimer);
+    }
+    if (retryTimer) {
+      globalThis.clearTimeout(retryTimer);
+    }
+  };
 }
 
 export const queryBuilders = {

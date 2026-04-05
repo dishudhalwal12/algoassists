@@ -4,7 +4,7 @@ import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { BadgeCheck, LayoutPanelLeft, Sparkles } from 'lucide-react';
 import Logo from '../components/Logo';
 import { auth } from '../firebase/config';
-import { syncUserProfile } from '../lib/ai';
+import { ensureUserProfile } from '../lib/firestore';
 import { getErrorMessage } from '../lib/utils';
 
 const roles = ['Student', 'Admin'];
@@ -36,12 +36,13 @@ export default function Register() {
       let role = 'Student';
 
       try {
-        const profileResponse = await syncUserProfile({
+        const profileResponse = await ensureUserProfile({
+          uid: credential.user.uid,
           name: form.name.trim(),
           email,
           requestedRole: form.role,
         });
-        role = profileResponse.data?.profile?.role || 'Student';
+        role = profileResponse.profile?.role || 'Student';
       } catch (profileError) {
         console.warn(`[Register] Profile sync failed: ${getErrorMessage(profileError)}`);
       }
