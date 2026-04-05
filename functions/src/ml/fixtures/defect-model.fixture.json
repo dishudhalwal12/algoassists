@@ -1,0 +1,11 @@
+{
+  "modelVersion": "fixture-v1",
+  "featureNames": ["loc", "wmc", "cbo"],
+  "means": [0, 0, 0],
+  "stdDevs": [1, 1, 1],
+  "coefficients": [0.5, -0.25, 0.1],
+  "intercept": -0.2,
+  "validationMetrics": {
+    "accuracy": 0.75
+  }
+}

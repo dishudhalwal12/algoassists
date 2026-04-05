@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function currentUserRole() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+          : 'Student';
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && currentUserRole() == 'Admin';
+    }
+
+    match /adminAllowlist/{email} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == request.auth.uid
+        && (
+          request.resource.data.role == 'Student'
+          || (
+            request.resource.data.role == 'Admin'
+            && exists(/databases/$(database)/documents/adminAllowlist/$(request.resource.data.email))
+          )
+        );
+      allow read: if isOwner(userId) || isAdmin();
+      allow update: if isAdmin()
+        || (
+          isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+        );
+    }
+
+    match /sessions/{sessionId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /errorRuns/{runId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /documents/{documentId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /diagrams/{diagramId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /githubActions/{actionId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read, update, delete: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /usageEvents/{eventId} {
+      allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /githubStates/{stateId} {
+      allow read, write: if false;
+    }
+  }
+}
