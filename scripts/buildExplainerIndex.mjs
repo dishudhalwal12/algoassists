@@ -130,7 +130,6 @@ export function buildExplainerIndexArtifact() {
 
   return {
     modelVersion: 'leetcode-tfidf-v1',
-    builtAt: new Date().toISOString(),
     source: {
       dataset: path.relative(repoRoot, datasetPath),
       problems: problems.length,
@@ -142,6 +141,6 @@ export function buildExplainerIndexArtifact() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   fs.mkdirSync(path.dirname(artifactPath), { recursive: true });
   const artifact = buildExplainerIndexArtifact();
-  fs.writeFileSync(artifactPath, zlib.gzipSync(JSON.stringify(artifact)));
+  fs.writeFileSync(artifactPath, zlib.gzipSync(JSON.stringify(artifact), { mtime: 0 }));
   console.log(`Wrote ${path.relative(repoRoot, artifactPath)}`);
 }

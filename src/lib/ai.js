@@ -2,13 +2,17 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from './firebaseServices';
 import { getApiSettings } from './apiSettings';
 import { auth } from '../firebase/config';
+import { getFirebaseSetupMessage } from './runtimeConfig';
 
 const call = (name) => {
-  const callable = httpsCallable(functions, name);
-
   return (payload = {}) => {
+    if (!functions) {
+      throw new Error(getFirebaseSetupMessage());
+    }
+
+    const callable = httpsCallable(functions, name);
     const { geminiApiKey, githubToken } = getApiSettings();
-    const currentUser = auth.currentUser;
+    const currentUser = auth?.currentUser || null;
     return callable({
       ...payload,
       apiKey: geminiApiKey || payload.apiKey || '',

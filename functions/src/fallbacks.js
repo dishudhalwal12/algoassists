@@ -25,7 +25,7 @@ export function createFallbackErrorDetection({ code = '', language = 'javascript
             severity: 'warning',
             type: 'html',
             message: `Duplicate id "${idValue}" found in the document.`,
-            explanation: `Algoassists could not reach Gemini, so this local HTML check is flagging duplicate ids. The first instance appeared on line ${seenIds.get(idValue)}.`,
+            explanation: `CodeMedic could not reach Gemini, so this local HTML check is flagging duplicate ids. The first instance appeared on line ${seenIds.get(idValue)}.`,
             fix: 'Use unique id values so labels, scripts, and anchors target the correct element.',
             replacement: snippet,
           });
@@ -40,7 +40,7 @@ export function createFallbackErrorDetection({ code = '', language = 'javascript
           severity: 'warning',
           type: 'accessibility',
           message: 'Image tag is missing alt text.',
-          explanation: 'Algoassists could not reach Gemini, so this local HTML fallback is checking for common accessibility gaps.',
+          explanation: 'CodeMedic could not reach Gemini, so this local HTML fallback is checking for common accessibility gaps.',
           fix: 'Add an alt attribute that describes the image, or use alt="" for decorative images.',
           replacement: snippet.replace('<img', '<img alt="Describe this image"'),
         });
@@ -84,7 +84,7 @@ export function createFallbackErrorDetection({ code = '', language = 'javascript
       severity: 'warning',
       type: 'review',
       message: 'This line looks like temporary debug or unfinished code.',
-      explanation: `Algoassists could not reach Gemini, so this is a local heuristic check for ${language} code.`,
+      explanation: `CodeMedic could not reach Gemini, so this is a local heuristic check for ${language} code.`,
       fix: 'Review whether this line should stay in the final version.',
       replacement: suspiciousLine.snippet,
     });
@@ -144,7 +144,7 @@ export function createFallbackDiagram() {
     mermaid: `flowchart TD
     A[Import code] --> B[Analyze current workspace]
     B --> C[Generate explanation or fixes]
-    C --> D[Review result in Algoassists]`,
+    C --> D[Review result in CodeMedic]`,
   };
 }
 

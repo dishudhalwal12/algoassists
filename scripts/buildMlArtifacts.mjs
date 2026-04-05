@@ -20,7 +20,7 @@ fs.writeFileSync(
 const explainerArtifact = buildExplainerIndexArtifact();
 fs.writeFileSync(
   path.join(artifactsDir, 'explainer-index.json.gz'),
-  zlib.gzipSync(JSON.stringify(explainerArtifact)),
+  zlib.gzipSync(JSON.stringify(explainerArtifact), { mtime: 0 }),
 );
 
 console.log('Wrote functions/src/ml/artifacts/defect-model.json');

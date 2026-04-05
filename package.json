@@ -1,12 +1,16 @@
 {
-  "name": "algoassists",
+  "name": "codemedic",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "doctor": "node scripts/checkSetup.mjs",
     "ml:build": "node scripts/buildMlArtifacts.mjs",
     "test:app": "node --test src/lib/workspaceModel.test.js src/lib/workspaceImport.test.js",
     "test:functions": "npm --prefix functions test",

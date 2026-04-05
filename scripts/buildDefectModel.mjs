@@ -185,7 +185,6 @@ export function buildDefectModelArtifact() {
 
   return {
     modelVersion: 'defect-logreg-v1',
-    builtAt: new Date().toISOString(),
     featureNames,
     means: standardization.means.map((value) => Number(value.toFixed(6))),
     stdDevs: standardization.stdDevs.map((value) => Number(value.toFixed(6))),

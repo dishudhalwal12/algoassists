@@ -18,10 +18,10 @@ function RouteLoader() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-shell">
       <div className="glass-panel flex items-center gap-4 px-6 py-5 text-sm text-muted">
-        <div className="skeleton-block h-11 w-11 rounded-full" />
-        <div>
-          <p className="font-semibold text-ink">Loading CodeMedic workspace</p>
-          <p className="mt-1 text-sm text-muted">Preparing routes, editors, and live account data.</p>
+          <div className="skeleton-block h-11 w-11 rounded-full" />
+          <div>
+            <p className="font-semibold text-ink">Loading CodeMedic workspace</p>
+            <p className="mt-1 text-sm text-muted">Preparing routes, editors, and live account data.</p>
         </div>
       </div>
     </div>
@@ -38,7 +38,7 @@ function ProtectedRoute({ children, adminOnly = false }) {
         <div className="glass-panel flex items-center gap-4 px-6 py-5 text-sm text-muted">
           <div className="skeleton-block h-11 w-11 rounded-full" />
           <div>
-            <p className="font-semibold text-ink">Loading Algoassists workspace</p>
+            <p className="font-semibold text-ink">Loading CodeMedic workspace</p>
             <p className="mt-1 text-sm text-muted">Preparing your editor, sessions, and dashboard surfaces.</p>
           </div>
         </div>
@@ -66,7 +66,7 @@ function PublicOnlyRoute({ children }) {
         <div className="glass-panel flex items-center gap-4 px-6 py-5 text-sm text-muted">
           <div className="skeleton-block h-11 w-11 rounded-full" />
           <div>
-            <p className="font-semibold text-ink">Loading Algoassists workspace</p>
+            <p className="font-semibold text-ink">Loading CodeMedic workspace</p>
             <p className="mt-1 text-sm text-muted">Preparing your editor, sessions, and dashboard surfaces.</p>
           </div>
         </div>

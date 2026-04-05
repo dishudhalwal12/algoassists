@@ -1,6 +1,6 @@
-const API_SETTINGS_KEY = 'algoassists_api_settings_v1';
+const API_SETTINGS_KEY = 'codemedic_api_settings_v1';
 const API_SETTINGS_KEY_SUFFIX = '_api_settings_v1';
-export const API_SETTINGS_CHANGED_EVENT = 'algoassists:settings-changed';
+export const API_SETTINGS_CHANGED_EVENT = 'codemedic:settings-changed';
 const defaultSettings = {
   geminiApiKey: '',
   githubToken: '',

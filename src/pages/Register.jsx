@@ -65,7 +65,7 @@ export default function Register() {
               Workspace setup
             </span>
             <h1 className="mt-5 text-[44px] font-bold tracking-[-0.07em] text-ink">
-              Create an Algoassists workspace that is ready for real usage from day one.
+              Create a CodeMedic workspace that is ready for real usage from day one.
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#555555]">
               Choose the role that matches your workflow, sign in once, and the app opens with realistic starter context, complete screens, and intact backend integrations.
@@ -92,7 +92,7 @@ export default function Register() {
           <Logo />
           <h1 className="mt-8 text-[32px] font-bold tracking-[-0.06em] text-ink">Create Account</h1>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Set up your Algoassists workspace with the role that fits your review and delivery workflow.
+            Set up your CodeMedic workspace with the role that fits your review and delivery workflow.
           </p>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>

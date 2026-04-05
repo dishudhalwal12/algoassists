@@ -1,4 +1,4 @@
-# Algoassists Functions Setup
+# CodeMedic Functions Setup
 
 Use Firebase Functions secrets for all server-side credentials. Do not place these values in the frontend `.env`.
 

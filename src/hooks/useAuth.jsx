@@ -10,6 +10,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
 import { getSystemHealth, syncUserProfile } from '../lib/ai';
 import { getErrorMessage } from '../lib/utils';
+import { getFirebaseSetupMessage } from '../lib/runtimeConfig';
 
 const AuthContext = createContext(null);
 
@@ -36,6 +37,13 @@ export function AuthProvider({ children }) {
   const [systemHealthError, setSystemHealthError] = useState('');
 
   const refreshSystemHealth = async () => {
+    if (!auth || !db) {
+      const message = getFirebaseSetupMessage();
+      setSystemHealth(null);
+      setSystemHealthError(message);
+      return null;
+    }
+
     if (!auth.currentUser) {
       setSystemHealth(null);
       setSystemHealthError('');
@@ -71,6 +79,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let profileUnsubscribe = null;
+
+    if (!auth || !db) {
+      setUser(null);
+      setProfile(null);
+      setProfileSyncError(getFirebaseSetupMessage());
+      setSystemHealth(null);
+      setSystemHealthError(getFirebaseSetupMessage());
+      setLoading(false);
+      return undefined;
+    }
 
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       if (profileUnsubscribe) {

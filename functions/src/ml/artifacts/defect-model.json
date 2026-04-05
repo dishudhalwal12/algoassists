@@ -1,6 +1,5 @@
 {
   "modelVersion": "defect-logreg-v1",
-  "builtAt": "2026-04-05T14:20:39.597Z",
   "featureNames": [
     "wmc",
     "dit",

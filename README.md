@@ -1,73 +1,86 @@
 # CodeMedic
 
-CodeMedic is a production-ready Firebase web app for code analysis, explanations, documentation generation, diagrams, and GitHub publishing. The frontend is built with React + Vite, the backend runs on Firebase Cloud Functions, and app data is stored in Firebase Auth + Firestore.
+CodeMedic is a Firebase-based web application that helps students analyze source code, explain logic, generate README content, create diagrams, and prepare GitHub-ready changes from one workspace.
 
-## Delivery Plan
+## Features
 
-1. Harden authentication and profile bootstrap so every signed-in user gets a reliable Firestore profile and admin access is only granted through the allowlist.
-2. Replace mock protected-screen data with real live data, clear empty states, and persisted session history.
-3. Improve production readiness with route-level code splitting, vendor chunking, environment templates, and deployment instructions.
-4. Verify the full stack with Cloud Functions tests and a production frontend build.
+- Error detection with line-level explanations and suggested fixes
+- Code explanation with beginner-friendly summaries
+- README and documentation generation from imported project files
+- Mermaid diagram generation for project flows
+- GitHub utilities for repo status, commit drafting, and push workflows
+- Firebase authentication with Firestore-backed user and activity data
 
-## What Changed
+## Tech Stack
 
-- Added a server-backed `syncUserProfile` callable so login and registration always create or normalize the Firestore user profile.
-- Preserved admin access only for allowlisted emails, while keeping existing admin users stable.
-- Removed fake dashboard/admin/GitHub/docs/explainer/diagram data from protected flows and replaced it with real empty or live states.
-- Added lazy-loaded routes and manual Vite chunking to reduce the initial bundle cost.
-- Added an `.env.example` and this README for easier delivery-day setup and deployment.
+- React 19 + Vite
+- Firebase Auth, Firestore, Hosting, and Cloud Functions
+- Tailwind CSS
+- Monaco Editor
+- Mermaid
+- Gemini API through Firebase Functions
 
-## Stack
+## Getting Started
 
-- Frontend: React 19, Vite, React Router, Tailwind CSS, Monaco Editor, Mermaid
-- Backend: Firebase Cloud Functions (Node 20)
-- Data: Firebase Auth, Firestore
-- Integrations: Gemini via Cloud Functions, GitHub personal access token flow
-
-## Local Setup
-
-1. Install dependencies:
-   ```bash
-   npm install
-   npm --prefix functions install
-   ```
-2. Create the frontend env file:
-   ```bash
-   cp .env.example .env
-   ```
-3. Fill in the Firebase web app values in `.env`.
-4. Start the frontend:
-   ```bash
-   npm run dev
-   ```
-5. Run the Functions emulator in another terminal for AI, docs, diagrams, health checks, and GitHub actions during local development:
-   ```bash
-   npm run functions:serve
-   ```
-
-When running the Vite app on `localhost` or `127.0.0.1`, the frontend now prefers the local Functions emulator automatically unless `VITE_USE_FUNCTIONS_EMULATOR=false` is set explicitly.
-
-## Firebase Plan And Secrets
-
-Cloud Functions deployment for this repo requires the Firebase project to be on the Blaze plan because the `cloudfunctions`, `cloudbuild`, and `artifactregistry` APIs must be enabled before deployment will succeed.
-
-Set this before deploying Cloud Functions:
+### 1. Clone the repository
 
 ```bash
-firebase functions:secrets:set GEMINI_API_KEY
+git clone https://github.com/dishudhalwal12/codemedic.git
+cd codemedic
 ```
 
-For emulator-only local work, `GEMINI_API_KEY` can also be exported in the shell before starting the emulator.
+### 2. Install frontend dependencies
 
-GitHub delivery no longer depends on project secrets. Instead, each user saves a fine-grained GitHub personal access token locally from the in-app Settings modal.
+```bash
+npm install
+```
 
-## Admin Access
+### 3. Create the environment file
 
-- Users can request `Admin` during registration.
-- The backend only grants `Admin` when the user's email exists in the `adminAllowlist` collection.
-- Otherwise the account is created as `Student`, which avoids broken role state during sign-up.
+Copy `.env.example` to `.env` and replace the placeholder Firebase values with the real Firebase web app configuration for this project.
 
-## Test And Build
+Important:
+
+- Keep `VITE_USE_FUNCTIONS_EMULATOR=false` for normal local setup.
+- `VITE_FIREBASE_DATABASE_URL` is optional and can stay blank unless the project uses Realtime Database.
+
+### 4. Run the setup check
+
+```bash
+npm run doctor
+```
+
+### 5. Start the app
+
+```bash
+npm run dev
+```
+
+Open the local Vite URL shown in the terminal.
+
+## Optional Local Backend Setup
+
+The frontend can work against deployed Firebase Functions. Only install and run the local backend when you want emulator-based development.
+
+```bash
+npm --prefix functions install
+npm run functions:serve
+```
+
+If you use the emulator for AI features, configure `GEMINI_API_KEY` locally and set `VITE_USE_FUNCTIONS_EMULATOR=true` in `.env`.
+
+## Available Scripts
+
+```bash
+npm run dev
+npm run build
+npm run preview
+npm run doctor
+npm run test:app
+npm test --prefix functions
+```
+
+## Validation
 
 ```bash
 npm run test:app
@@ -75,25 +88,21 @@ npm test --prefix functions
 npm run build
 ```
 
-## Deploy
+## Firebase Notes
+
+- Cloud Functions deployment requires a Firebase project on the Blaze plan.
+- Set the Gemini secret before deploying Functions:
 
 ```bash
-firebase deploy --only functions,hosting,firestore:rules,firestore:indexes
+firebase functions:secrets:set GEMINI_API_KEY
 ```
 
-## Core Collections
+- GitHub actions inside the app use a user-provided personal access token stored locally in the browser through the Settings modal.
 
-- `users`
-- `sessions`
-- `errorRuns`
-- `documents`
-- `diagrams`
-- `githubActions`
-- `usageEvents`
-- `adminAllowlist`
+## Project Structure
 
-## Notes
-
-- The app now opens with a blank workspace so every analysis and generated artifact comes from real user input.
-- Protected pages now avoid fabricated “live” activity and only show real data for the signed-in account.
-- The active workspace file is now the source of truth for editing, detection, explainers, and GitHub diffs, while docs, diagrams, and assistant flows can still use summarized multi-file context.
+- `src/` frontend application
+- `functions/` Firebase Cloud Functions
+- `scripts/` local utility scripts
+- `context/` supporting project material
+- `dataset/` bundled data and generated artifacts

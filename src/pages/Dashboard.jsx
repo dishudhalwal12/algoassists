@@ -318,7 +318,7 @@ export default function Dashboard() {
         ...current,
         {
           role: 'assistant',
-          content: getErrorMessage(error, 'Algoassists could not answer right now.'),
+          content: getErrorMessage(error, 'CodeMedic could not answer right now.'),
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -541,7 +541,7 @@ export default function Dashboard() {
                     value={chatPrompt}
                     onChange={(event) => setChatPrompt(event.target.value)}
                     className="input-surface min-w-0 flex-1"
-                    placeholder="Ask Algoassists about the current code..."
+                    placeholder="Ask CodeMedic about the current code..."
                   />
                   <button type="submit" disabled={loadingChat} className="btn-primary px-4">
                     {loadingChat ? 'Sending...' : 'Send'}
