@@ -61,7 +61,7 @@ export default function Login() {
               Step into a workspace that already looks polished before the first API call lands.
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-7 text-[#555555]">
-              CodeMedic keeps the real backend behavior intact while maintaining rich, believable workspace context across dashboards, documentation, code analysis, and delivery flows.
+              Algoassists keeps the real backend behavior intact while maintaining rich, believable workspace context across dashboards, documentation, code analysis, and delivery flows.
             </p>
           </div>
 

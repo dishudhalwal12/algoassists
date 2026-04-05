@@ -48,7 +48,7 @@ export default function SystemHealthBanner() {
       <StatusBanner
         tone="info"
         title="Checking backend readiness"
-        description="CodeMedic is verifying Firebase Functions, Gemini, and GitHub delivery settings."
+        description="Algoassists is verifying Firebase Functions, Gemini, and GitHub delivery settings."
         action={actions}
       />
     );

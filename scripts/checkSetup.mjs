@@ -94,7 +94,7 @@ if (!fs.existsSync(envPath)) {
 }
 
 if (issues.length) {
-  console.error('CodeMedic setup check failed.\n');
+  console.error('Algoassists setup check failed.\n');
   issues.forEach((issue) => console.error(`- ${issue}`));
   if (warnings.length) {
     console.error('\nWarnings:');
@@ -106,7 +106,7 @@ if (issues.length) {
   console.error('- Keep `VITE_USE_FUNCTIONS_EMULATOR=false` unless you are running the local backend.');
   process.exitCode = 1;
 } else {
-  console.log('CodeMedic setup check passed.');
+  console.log('Algoassists setup check passed.');
   if (warnings.length) {
     console.log('\nWarnings:');
     warnings.forEach((warning) => console.log(`- ${warning}`));

@@ -1,4 +1,4 @@
-# CodeMedic Functions Setup
+# Algoassists Functions Setup
 
 Use Firebase Functions secrets for all server-side credentials. Do not place these values in the frontend `.env`.
 
@@ -18,7 +18,7 @@ Set the Gemini API key:
 firebase functions:secrets:set GEMINI_API_KEY
 ```
 
-GitHub repo actions now use a user-provided personal access token saved locally in the browser through the CodeMedic Settings modal. No GitHub App secret setup is required for the delivery-day flow.
+GitHub repo actions now use a user-provided personal access token saved locally in the browser through the Algoassists Settings modal. No GitHub App secret setup is required for the delivery-day flow.
 
 ## Local Development
 

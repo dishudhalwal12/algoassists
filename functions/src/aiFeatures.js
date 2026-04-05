@@ -41,7 +41,7 @@ export async function buildDetectErrorsResponse({
   try {
     result = await generateJsonImpl({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"errors":[{"line":number,"severity":"error"|"warning","type":string,"message":string,"explanation":string,"fix":string,"replacement":string}]}. Be specific, concise, and beginner-friendly. Use mlContext only as a prioritization hint. If code lines are numbered, preserve those original line numbers.',
+        'You are Algoassists. Return only valid JSON: {"errors":[{"line":number,"severity":"error"|"warning","type":string,"message":string,"explanation":string,"fix":string,"replacement":string}]}. Be specific, concise, and beginner-friendly. Use mlContext only as a prioritization hint. If code lines are numbered, preserve those original line numbers.',
       input: buildDetectionInput({ code, language, fileName, ml }),
       apiKeyOverride: apiKey,
       maxOutputTokens: 1400,
@@ -75,7 +75,7 @@ export async function buildExplainCodeResponse({
   try {
     result = await generateJsonImpl({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"lines":[{"line":number,"snippet":string,"explanation":string}]}. Explain the most important code lines clearly and briefly. If code lines are numbered, preserve those original line numbers. Use retrievalContext only when it genuinely helps.',
+        'You are Algoassists. Return only valid JSON: {"lines":[{"line":number,"snippet":string,"explanation":string}]}. Explain the most important code lines clearly and briefly. If code lines are numbered, preserve those original line numbers. Use retrievalContext only when it genuinely helps.',
       input: buildExplainInput({ code, language, retrieval }),
       apiKeyOverride: apiKey,
       maxOutputTokens: 1100,

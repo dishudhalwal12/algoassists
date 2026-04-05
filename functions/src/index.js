@@ -79,7 +79,7 @@ function getConfiguredGeminiApiKey(apiKeyOverride = '') {
 
   throw new HttpsError(
     'failed-precondition',
-    'No Gemini API key is configured. Add one in CodeMedic API Settings or set GEMINI_API_KEY for the emulator.',
+    'No Gemini API key is configured. Add one in Algoassists API Settings or set GEMINI_API_KEY for the emulator.',
   );
 }
 
@@ -103,11 +103,11 @@ async function generateJson({
     .update(`${model}::${instruction}::${serializedInput}`)
     .digest('hex');
 
-  if (!globalThis.__codeMedicGeminiCache) {
-    globalThis.__codeMedicGeminiCache = new Map();
+  if (!globalThis.__algoassistsGeminiCache) {
+    globalThis.__algoassistsGeminiCache = new Map();
   }
 
-  const cache = globalThis.__codeMedicGeminiCache;
+  const cache = globalThis.__algoassistsGeminiCache;
   const cached = cache.get(cacheKey);
   const now = Date.now();
   if (cached && cached.expiresAt > now) {
@@ -386,7 +386,7 @@ export const applySuggestedFix = onCall({ secrets: [geminiApiKey] }, async (requ
   try {
     result = await generateJson({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"code":string,"summary":string}. Apply the requested fix carefully and preserve unrelated code.',
+        'You are Algoassists. Return only valid JSON: {"code":string,"summary":string}. Apply the requested fix carefully and preserve unrelated code.',
       input: buildFixInput({ language, code, error }),
       apiKeyOverride: apiKey,
     });
@@ -434,7 +434,7 @@ export const generateReadme = onCall({ secrets: [geminiApiKey] }, async (request
   try {
     result = await generateJson({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"markdown":string}. Write a practical, concise README using the provided project metadata and workspace summary.',
+        'You are Algoassists. Return only valid JSON: {"markdown":string}. Write a practical, concise README using the provided project metadata and workspace summary.',
       input: buildReadmeInput({
         projectName,
         techStack,
@@ -467,7 +467,7 @@ export const generateDiagram = onCall({ secrets: [geminiApiKey] }, async (reques
   try {
     result = await generateJson({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"diagramType":"flowchart","mermaid":string}. Generate compact, valid Mermaid for the most important flow only.',
+        'You are Algoassists. Return only valid JSON: {"diagramType":"flowchart","mermaid":string}. Generate compact, valid Mermaid for the most important flow only.',
       input: buildDiagramInput({ language, code }),
       apiKeyOverride: apiKey,
       maxOutputTokens: 700,
@@ -501,7 +501,7 @@ export const assistantChat = onCall({ secrets: [geminiApiKey] }, async (request)
   try {
     result = await generateJson({
       instruction:
-        'You are CodeMedic. Return only valid JSON: {"answer":string}. Answer briefly, clearly, and only using the provided workspace summary and recent messages.',
+        'You are Algoassists. Return only valid JSON: {"answer":string}. Answer briefly, clearly, and only using the provided workspace summary and recent messages.',
       input: buildChatInput({ language, code, question, history }),
       apiKeyOverride: apiKey,
       maxOutputTokens: 700,
@@ -527,7 +527,7 @@ export const githubStartConnect = onCall(
 export const githubCallback = onRequest(async (_request, response) => {
   response
     .status(410)
-    .send('Legacy GitHub App installation is disabled. Open CodeMedic Settings and add a GitHub personal access token instead.');
+    .send('Legacy GitHub App installation is disabled. Open Algoassists Settings and add a GitHub personal access token instead.');
 });
 
 export const githubListRepos = onCall(
@@ -641,7 +641,7 @@ export const githubGenerateCommitMessage = onCall(
     try {
       result = await generateJson({
         instruction:
-          'You are CodeMedic. Return only valid JSON: {"message":string}. Produce one short Conventional Commit message.',
+          'You are Algoassists. Return only valid JSON: {"message":string}. Produce one short Conventional Commit message.',
         input: buildCommitMessageInput({
           repoFullName,
           branch,

@@ -1,6 +1,6 @@
-# CodeMedic
+# Algoassists
 
-CodeMedic is a Firebase-based web application that helps students analyze source code, explain logic, generate README content, create diagrams, and prepare GitHub-ready changes from one workspace.
+Algoassists is a Firebase-based web application that helps students analyze source code, explain logic, generate README content, create diagrams, and prepare GitHub-ready changes from one workspace.
 
 ## Features
 
@@ -25,8 +25,8 @@ CodeMedic is a Firebase-based web application that helps students analyze source
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/dishudhalwal12/codemedic.git
-cd codemedic
+git clone https://github.com/dishudhalwal12/algoassists.git
+cd algoassists
 ```
 
 ### 2. Install frontend dependencies

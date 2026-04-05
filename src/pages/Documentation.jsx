@@ -27,7 +27,7 @@ const stackOptions = ['React', 'Vite', 'Firebase', 'Node.js', 'Tailwind CSS', 'M
 export default function Documentation() {
   const { workspace } = useWorkspace();
   const { user } = useAuth();
-  const [projectName, setProjectName] = useState('CodeMedic');
+  const [projectName, setProjectName] = useState('Algoassists');
   const [description, setDescription] = useState(
     'A premium AI-assisted workspace for code reviews, fix suggestions, explainers, documentation, and polished GitHub handoff.',
   );

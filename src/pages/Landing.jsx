@@ -360,7 +360,7 @@ export default function Landing() {
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-[0.42em] text-white/72">Built to ship</p>
                           <p className="mt-6 text-[44px] font-black leading-[0.92] tracking-[-0.08em] text-white sm:text-[52px] lg:text-[60px]">
-                            CodeMedic
+                            Algoassists
                           </p>
                         </div>
                       </div>
@@ -390,7 +390,7 @@ export default function Landing() {
                             <span className="state-dot bg-success" />
                           </div>
                         </div>
-                        <p className="mt-3 text-sm font-semibold text-ink">CodeMedic Workspace</p>
+                        <p className="mt-3 text-sm font-semibold text-ink">Algoassists Workspace</p>
                         <p className="mt-1 text-xs leading-5 text-muted">
                           Editor, docs, errors, and GitHub tied together in one calm surface.
                         </p>
@@ -509,7 +509,7 @@ export default function Landing() {
                 </div>
 
                 <p className="mt-5 max-w-xl text-sm leading-7 text-[#555555]">
-                  Instead of treating GitHub like a last step, CodeMedic turns it into part of the learning loop with commit suggestions, status snapshots, and a calmer review surface.
+                  Instead of treating GitHub like a last step, Algoassists turns it into part of the learning loop with commit suggestions, status snapshots, and a calmer review surface.
                 </p>
 
                 <div className="mt-6 space-y-3">
@@ -583,7 +583,7 @@ export default function Landing() {
 
       <footer className="bg-[#151515] px-6 py-7 text-sm text-white/72 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <p className="font-semibold text-white">CodeMedic</p>
+          <p className="font-semibold text-white">Algoassists</p>
           <p>Editorial AI tooling for coding, learning, and GitHub delivery.</p>
         </div>
       </footer>

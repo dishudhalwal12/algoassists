@@ -48,7 +48,7 @@ test('buildDetectionInput returns a compact code payload and trimmed ML context'
 test('buildReadmeInput and buildChatInput shrink workspace context aggressively', () => {
   const multiFileCode = `// FILE: src/a.js\nexport function alpha() {\n  return 1;\n}\n\n// FILE: src/b.js\nexport function beta() {\n  return 2;\n}\n`;
   const readmeInput = buildReadmeInput({
-    projectName: 'CodeMedic',
+    projectName: 'Algoassists',
     techStack: ['React', 'Firebase', 'Gemini', 'Tailwind CSS'],
     description: 'A very long description '.repeat(30),
     codeContext: multiFileCode,

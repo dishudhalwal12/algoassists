@@ -16,7 +16,7 @@ const sampleHtmlPage = `<!DOCTYPE html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeMedic HTML Detector Test</title>
+    <title>Algoassists HTML Detector Test</title>
     <style>
       body {
         margin: 0;
@@ -64,7 +64,7 @@ const sampleHtmlPage = `<!DOCTYPE html>
       <p id="status-message">Detector smoke test page</p>
       <p id="status-message">This duplicate id is intentional for testing.</p>
 
-      <h1>CodeMedic HTML sample</h1>
+      <h1>Algoassists HTML sample</h1>
       <p>
         Use this page to verify whether the detector can spot basic markup, accessibility, and behavior issues.
       </p>

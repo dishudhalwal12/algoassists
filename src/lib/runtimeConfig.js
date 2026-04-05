@@ -1,4 +1,4 @@
-export const APP_NAME = 'CodeMedic';
+export const APP_NAME = 'Algoassists';
 
 export const REQUIRED_FIREBASE_ENV_KEYS = [
   'VITE_FIREBASE_API_KEY',

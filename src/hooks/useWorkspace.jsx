@@ -12,7 +12,7 @@ import {
   patchWorkspaceState,
 } from '../lib/workspaceModel';
 
-const STORAGE_KEY = 'codemedic_workspace_v1';
+const STORAGE_KEY = 'algoassists_workspace_v1';
 const STORAGE_KEY_SUFFIX = '_workspace_v1';
 const defaultWorkspace = normalizeWorkspaceState();
 
