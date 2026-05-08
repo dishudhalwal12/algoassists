@@ -702,3 +702,90 @@ export const githubPushChanges = onCall(
     };
   },
 );
+
+export const githubListBranches = onCall(
+  async (request) => {
+    const uid = requireAuth(request);
+    const { repoFullName = '', githubToken = '' } = request.data || {};
+    const { owner, repo } = splitRepo(repoFullName);
+    const octokit = getGitHubOctokit(githubToken);
+
+    const response = await octokit.request('GET /repos/{owner}/{repo}/branches', {
+      owner,
+      repo,
+      per_page: 100,
+    });
+
+    const branches = response.data.map((branch) => ({
+      name: branch.name,
+      protected: branch.protected,
+    }));
+
+    await recordUsageBestEffort(uid, 'githubListBranches', { repoFullName, count: branches.length });
+
+    return { branches };
+  },
+);
+
+export const githubCreateRef = onCall(
+  async (request) => {
+    const uid = requireAuth(request);
+    const {
+      repoFullName = '',
+      branch = '',
+      sha = '',
+      githubToken = '',
+    } = request.data || {};
+
+    const { owner, repo } = splitRepo(repoFullName);
+    const octokit = getGitHubOctokit(githubToken);
+
+    const response = await octokit.request('POST /repos/{owner}/{repo}/git/refs', {
+      owner,
+      repo,
+      ref: `refs/heads/${branch}`,
+      sha,
+    });
+
+    await recordUsageBestEffort(uid, 'githubCreateRef', { repoFullName, branch });
+
+    return {
+      ref: response.data.ref,
+      url: response.data.url,
+    };
+  },
+);
+
+export const githubCreatePullRequest = onCall(
+  async (request) => {
+    const uid = requireAuth(request);
+    const {
+      repoFullName = '',
+      title = 'Update file',
+      head = '',
+      base = '',
+      body = 'Automatically created by Algoassists.',
+      githubToken = '',
+    } = request.data || {};
+
+    const { owner, repo } = splitRepo(repoFullName);
+    const octokit = getGitHubOctokit(githubToken);
+
+    const response = await octokit.request('POST /repos/{owner}/{repo}/pulls', {
+      owner,
+      repo,
+      title,
+      head,
+      base,
+      body,
+    });
+
+    await recordUsageBestEffort(uid, 'githubCreatePullRequest', { repoFullName, head, base });
+
+    return {
+      number: response.data.number,
+      htmlUrl: response.data.html_url,
+      state: response.data.state,
+    };
+  },
+);

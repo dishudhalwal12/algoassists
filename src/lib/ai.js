@@ -641,6 +641,68 @@ async function githubPushChangesDirect(payload = {}) {
   };
 }
 
+async function githubListBranchesDirect(payload = {}) {
+  requireSignedInUser(payload);
+  const token = getGitHubToken(payload);
+  const { owner, repo } = splitRepo(payload.repoFullName || '');
+
+  const response = await githubRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`, {
+    token,
+    query: { per_page: 100 },
+  });
+
+  return {
+    branches: (response || []).map((branch) => ({
+      name: branch.name,
+      protected: branch.protected,
+    })),
+  };
+}
+
+async function githubCreateRefDirect(payload = {}) {
+  requireSignedInUser(payload);
+  const token = getGitHubToken(payload);
+  const { owner, repo } = splitRepo(payload.repoFullName || '');
+
+  const response = await githubRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs`, {
+    token,
+    method: 'POST',
+    body: {
+      ref: `refs/heads/${payload.branch}`,
+      sha: payload.sha,
+    },
+  });
+
+  return {
+    ref: response.ref,
+    url: response.url,
+  };
+}
+
+async function githubCreatePullRequestDirect(payload = {}) {
+  requireSignedInUser(payload);
+  const token = getGitHubToken(payload);
+  const { owner, repo } = splitRepo(payload.repoFullName || '');
+
+  const response = await githubRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`, {
+    token,
+    method: 'POST',
+    body: {
+      title: payload.title || 'Update file',
+      head: payload.head,
+      base: payload.base,
+      body: payload.body || 'Automatically created by Algoassists.',
+      draft: false,
+    },
+  });
+
+  return {
+    number: response.number,
+    htmlUrl: response.html_url,
+    state: response.state,
+  };
+}
+
 async function invokeWithFallback(name, payload = {}, fallbackHandler) {
   const currentUser = getCurrentUser();
   const settings = getApiSettings();
@@ -695,6 +757,12 @@ export const githubGenerateCommitMessage = (payload) =>
   invokeWithFallback('githubGenerateCommitMessage', payload, githubGenerateCommitMessageDirect);
 export const githubPushChanges = (payload) =>
   invokeWithFallback('githubPushChanges', payload, githubPushChangesDirect);
+export const githubListBranches = (payload) =>
+  invokeWithFallback('githubListBranches', payload, githubListBranchesDirect);
+export const githubCreateRef = (payload) =>
+  invokeWithFallback('githubCreateRef', payload, githubCreateRefDirect);
+export const githubCreatePullRequest = (payload) =>
+  invokeWithFallback('githubCreatePullRequest', payload, githubCreatePullRequestDirect);
 export const githubStartConnect = (payload) =>
   invokeWithFallback('githubStartConnect', payload);
 export const syncUserProfile = (payload) =>

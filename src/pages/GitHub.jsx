@@ -7,7 +7,10 @@ import StatusBanner from '../components/StatusBanner';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useAuth } from '../hooks/useAuth';
 import {
+  githubCreatePullRequest,
+  githubCreateRef,
   githubGenerateCommitMessage,
+  githubListBranches,
   githubListRepos,
   githubPushChanges,
   githubRepoStatus,
@@ -35,8 +38,11 @@ export default function GitHub() {
   const [loadingRepos, setLoadingRepos] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState(false);
+  const [branches, setBranches] = useState([]);
+  const [loadingBranches, setLoadingBranches] = useState(false);
   const [pushing, setPushing] = useState(false);
   const [connectError, setConnectError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [settings, setSettings] = useState(() => getApiSettings());
 
   const connected = Boolean(settings.githubToken?.trim());
@@ -107,6 +113,25 @@ export default function GitHub() {
       .finally(() => setLoadingRepos(false));
   }, [connected]);
 
+  useEffect(() => {
+    if (!connected || !selectedRepo) {
+      setBranches([]);
+      return;
+    }
+
+    setLoadingBranches(true);
+    githubListBranches({ repoFullName: selectedRepo })
+      .then((response) => {
+        const nextBranches = response.data.branches || [];
+        setBranches(nextBranches);
+        if (nextBranches.length > 0 && !nextBranches.some((b) => b.name === branch)) {
+          setBranch(nextBranches[0].name);
+        }
+      })
+      .catch((error) => console.error('Failed to load branches:', error))
+      .finally(() => setLoadingBranches(false));
+  }, [connected, selectedRepo]);
+
   const selectedRepoMeta = useMemo(
     () => displayRepos.find((repo) => repo.fullName === selectedRepo) || displayRepos[0],
     [displayRepos, selectedRepo],
@@ -173,7 +198,7 @@ export default function GitHub() {
   };
 
   const handlePush = async () => {
-    if (!selectedRepo || !displayCommitMessage.trim()) {
+    if (!selectedRepo || !branch) {
       return;
     }
 
@@ -184,34 +209,81 @@ export default function GitHub() {
 
     setPushing(true);
     setConnectError('');
+    setSuccessMessage('');
 
     try {
-      const response = await githubPushChanges({
+      let activeCommitMessage = displayCommitMessage;
+      if (!activeCommitMessage.trim()) {
+        setLoadingMessage(true);
+        const genResponse = await githubGenerateCommitMessage({
+          repoFullName: selectedRepo,
+          branch,
+          filePath,
+          draftContent: workspace.code,
+          diffSummary: status?.diffSummary || '',
+        });
+        activeCommitMessage = genResponse.data.message;
+        setCommitMessage(activeCommitMessage);
+        setLoadingMessage(false);
+      }
+
+      // 1. Get status to have the latest SHA
+      const statusResponse = await githubRepoStatus({
         repoFullName: selectedRepo,
         branch,
         filePath,
-        content: workspace.code,
-        message: displayCommitMessage,
+        draftContent: workspace.code,
       });
+      const baseSha = statusResponse.data.latestCommitSha;
+
+      // 2. Create a feature branch
+      const featureBranch = `algoassist-patch-${Date.now()}`;
+      await githubCreateRef({
+        repoFullName: selectedRepo,
+        branch: featureBranch,
+        sha: baseSha,
+      });
+
+      // 3. Push to feature branch
+      const pushResponse = await githubPushChanges({
+        repoFullName: selectedRepo,
+        branch: featureBranch,
+        filePath,
+        content: workspace.code,
+        message: activeCommitMessage,
+      });
+
+      // 4. Create Pull Request
+      const prResponse = await githubCreatePullRequest({
+        repoFullName: selectedRepo,
+        title: activeCommitMessage,
+        head: featureBranch,
+        base: branch,
+        body: `### Algoassists Update\n\nGenerated changes for \`${filePath}\`.\n\n**Commit Message:** ${activeCommitMessage}`,
+      });
+
+      setSuccessMessage(`Successfully created Pull Request #${prResponse.data.number}`);
 
       await runBestEffort([
         () => saveGitHubAction({
           userId: user.uid,
           repo: selectedRepo,
           branch,
-          actionType: 'push',
-          message: displayCommitMessage,
-          commitSha: response.data.commitSha,
+          actionType: 'pull_request',
+          message: activeCommitMessage,
+          commitSha: pushResponse.data.commitSha,
           filesChanged: [filePath],
           status: 'success',
+          meta: { prUrl: prResponse.data.htmlUrl, prNumber: prResponse.data.number },
         }),
         () => ensureUsageEvent(user.uid, 'githubPush', 1, { repo: selectedRepo, filePath }),
       ]);
       await fetchStatus();
     } catch (error) {
-      setConnectError(getErrorMessage(error, 'Push failed.'));
+      setConnectError(getErrorMessage(error, 'Push and PR creation failed.'));
     } finally {
       setPushing(false);
+      setLoadingMessage(false);
     }
   };
 
@@ -251,6 +323,15 @@ export default function GitHub() {
           ) : null}
 
           {connectError ? <p className="mt-4 text-sm text-accent">{connectError}</p> : null}
+          {successMessage ? (
+            <div className="mt-4">
+              <StatusBanner
+                tone="success"
+                title="Pull Request Created"
+                description={successMessage}
+              />
+            </div>
+          ) : null}
 
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             <select
@@ -271,12 +352,25 @@ export default function GitHub() {
                 </option>
               ))}
             </select>
-            <input
+            <select
               value={branch}
               onChange={(event) => setBranch(event.target.value)}
               className="input-surface"
-              placeholder="Branch"
-            />
+              disabled={loadingBranches || !selectedRepo}
+            >
+              <option value="">
+                {loadingBranches
+                  ? 'Loading branches...'
+                  : selectedRepo
+                    ? 'Select base branch'
+                    : 'Select repo first'}
+              </option>
+              {branches.map((b) => (
+                <option key={b.name} value={b.name}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
             <input
               value={filePath}
               onChange={(event) => setFilePath(event.target.value)}
@@ -312,11 +406,11 @@ export default function GitHub() {
             <button
               type="button"
               onClick={handlePush}
-              disabled={!displayCommitMessage.trim() || pushing || !connected}
+              disabled={!selectedRepo || !branch || !filePath || pushing || !connected}
               className="btn-primary py-2.5"
             >
               <UploadCloud size={16} />
-              {pushing ? 'Pushing...' : 'Push to GitHub'}
+              {pushing ? 'Creating PR...' : 'Push & Create Pull Request'}
             </button>
           </div>
         </div>
